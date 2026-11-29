@@ -57,7 +57,7 @@ environment.sessionVariables.AURORA_PLUGIN_DIR = "${pkgs.neg.aurora-plugins}/lib
 | `notify` | service | `notify-send` per track change, grouped by sender; `--print-id`/`--replace-id` for daemons without stack tags | `notify-send` on `PATH` |
 | `scrobble` | service | half the track or four minutes counts as a listen; one `curl` POST per listen | `curl`, `LISTENBRAINZ_TOKEN` |
 | `mpris` | service | `org.mpris.MediaPlayer2.aurora` over the session bus; PlayPause/Next/Previous come back as commands | none (its own D-Bus wire codec) |
-| `remaining` | status | `31 мин · 4 трека` on the bar's queue slot | none |
+| `remaining` | status | `31 min · 4 tracks` on the bar's queue slot | none |
 | `autodj` | service | one `queue_similar` per track when fewer than `min` tracks are left after the playing one | none (the player ranks the neighbours) |
 | `lyrics` | status | the verse the playhead is in, out of `<file>.lrc`; an empty line clears the bar instead of freezing the last verse | none |
 | `musicbrainz` | status | the playing recording's release: one `curl` per track change, two fields out of the reply | `curl` |

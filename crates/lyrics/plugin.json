@@ -5,8 +5,8 @@
   "layer": "status",
   "slot": "lyric",
   "permissions": ["model", "config", "status"],
-  "group": "ВИД",
-  "about": "текст песни из .lrc",
+  "group": "VIEW",
+  "about": "the song's words from an .lrc file",
   "default": true,
   "exec": "aurora-lyrics"
 }

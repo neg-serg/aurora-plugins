@@ -263,6 +263,8 @@ mod tests {
                     plugin: "notify".to_string(),
                     version: "0.1.0".to_string(),
                     dry_run: false,
+                    lang: String::new(),
+                    rtl: false,
                     config: vec![("app".to_string(), "  ".to_string())],
                 },
                 &noop_sink(),

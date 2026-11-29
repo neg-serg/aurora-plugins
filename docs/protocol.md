@@ -50,7 +50,7 @@ Once, before anything else.
 
 ```json
 {"type":"hello","protocol":1,"plugin":"notify","version":"0.1.0","dry_run":false,
- "config":{"app":"aurora","replace":"true"}}
+ "lang":"en","rtl":false,"config":{"app":"aurora","replace":"true"}}
 ```
 
 | field | type | meaning |
@@ -59,6 +59,8 @@ Once, before anything else.
 | `plugin` | string | the catalogue name (the manifest's `name`) |
 | `version` | string | the plugin's own version, from its manifest |
 | `dry_run` | bool | the player is a capture/dry run: do not touch the machine |
+| `lang` | string | the interface's language code (`en`, `ru`, `de`…), as the player's catalog names it |
+| `rtl` | bool | the interface reads right to left |
 | `config` | object of strings | the plugin's own `[[plugin]]` keys, in file order |
 
 `config` is the same table the in-tree plugins received in `init`: unknown keys are the plugin's
@@ -72,7 +74,7 @@ The player's now-playing facts, whatever moved.
 {"type":"state","state":{
   "uri":"file:///music/a.flac","path":"/music/a.flac","title":"Track","artist":"Artist",
   "album":"Album","album_line":"Album","year":"2009","genre":"IDM","label":"n5MD",
-  "format":"FLAC · 16/44.1","clock":"13:45:07","date":"26 октября 2026",
+  "format":"FLAC · 16/44.1","clock":"13:45:07","date":"26 October 2026",
   "like":1,"playing":"play","elapsed":12.25,"duration":240.0,
   "queue_len":7,"queue_after":3,"queue_left":1234.5,"rate":44100,"connected":true}}
 ```
@@ -85,7 +87,7 @@ The player's now-playing facts, whatever moved.
 | `album_line` | string | the footer's release line (the album, plus the artist when it says something new) |
 | `year`,`genre`,`label` | string | the tags the bar prints as links; empty when absent |
 | `format` | string | `FLAC · 16/44.1`; empty for a stream or a file with no extension |
-| `clock`,`date` | string | the player's own wall-clock formatting (`13:45:07`, `26 октября 2026`) |
+| `clock`,`date` | string | the player's own wall-clock formatting (`13:45:07`, `26 October 2026`) |
 | `like` | number | `1` liked, `-1` disliked, `0` no opinion |
 | `playing` | string | `play`, `pause` or `stop` |
 | `elapsed`,`duration` | number | seconds; `elapsed` is quantised to 0.25 s |
@@ -111,7 +113,7 @@ The process is about to end. The player may kill it immediately anyway.
 To a plugin with the `draw` permission, every frame the player draws:
 
 ```json
-{"type":"frame","canvas":{"w":260.0,"h":190.0},"time":12.4333,
+{"type":"frame","canvas":{"w":260.0,"h":190.0},"time":12.4333,"lang":"en","rtl":false,
  "samples":{"rate":48000.0,"data":"AAAA..."}}
 ```
 
@@ -119,6 +121,8 @@ To a plugin with the `draw` permission, every frame the player draws:
 |---|---|---|
 | `canvas.w`, `canvas.h` | number | the slot's size in logical units — the space a draw op is written in |
 | `time` | number | seconds since start: the animation clock, frame-driven in a pinned capture |
+| `lang` | string | the interface's language as of this frame: a `:lang` switch moves it |
+| `rtl` | bool | the interface reads right to left |
 | `samples.rate` | number | the stream's rate in hertz (`0` before the daemon answers) |
 | `samples.data` | string | the scope window, base64 of little-endian `f32`, oldest first |
 
@@ -147,7 +151,7 @@ is no bus it must have) writes a `log` line with level `error` and exits; the pl
 One line in the player's status bar. For a `status`-layer plugin only.
 
 ```json
-{"type":"status","slot":"queue","text":"31 мин · 4 трека"}
+{"type":"status","slot":"queue","text":"31 min · 4 tracks"}
 ```
 
 The `slot` is the *fact*, not a label: two plugins that answer the same question cannot both
@@ -239,8 +243,8 @@ Every plugin directory holds a `plugin.json` beside the program:
   "layer": "status",
   "slot": "queue",
   "permissions": ["model", "status"],
-  "group": "ВИД",
-  "about": "сколько осталось до конца очереди",
+  "group": "VIEW",
+  "about": "how much of the queue is left",
   "default": true,
   "exec": "aurora-remaining"
 }
@@ -255,8 +259,8 @@ Every plugin directory holds a `plugin.json` beside the program:
 | `slot` | for `status` | the fact the line fills (`queue` for remaining) |
 | `permissions` | no | `model`, `commands`, `status`, `config`, `draw`, `audio`; anything else is refused, because a program has no pointer, no keyboard and no files |
 | `height` | for `draw` | the slot's height in logical units: the column measures its stack before the first frame arrives |
-| `instrument` | no | `{"label": "спектрограф", "press": "whole_track"}`: the word the column prints for the block and what a press on it means |
-| `group` | no | the PLUGINS section's category (`ВИД`, `СВЯЗЬ`, …); `ВНЕШНИЕ` when absent |
+| `instrument` | no | `{"label": "spectrograph", "press": "whole_track"}`: the word the column prints for the block and what a press on it means |
+| `group` | no | the PLUGINS section's category (`VIEW`, `CONNECTION`, …); `EXTERNAL` when absent |
 | `about` | no | the one line under the card's name |
 | `default` | no | load it in a run that says nothing (default `false`) |
 | `exec` | yes | the program: looked for beside the manifest first, then on `PATH` |

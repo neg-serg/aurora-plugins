@@ -4,8 +4,8 @@
   "protocol": 1,
   "layer": "service",
   "permissions": ["model", "commands", "config"],
-  "group": "ОЧЕРЕДЬ",
-  "about": "добивает очередь похожими треками",
+  "group": "QUEUE",
+  "about": "tops the queue up with similar tracks",
   "default": false,
   "exec": "aurora-autodj"
 }

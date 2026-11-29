@@ -48,21 +48,16 @@ impl Sidecar for Remaining {
     }
 }
 
-/// `2 трека`, `5 треков`, `21 трек` — the Russian count, because the rest of this UI speaks it.
+/// `1 track`, `2 tracks`, `5 tracks` — the count in the interface's English source.
 fn tracks(n: usize) -> String {
-    plural(n as u64, "трек", "трека", "треков")
+    if n == 1 {
+        "1 track".to_string()
+    } else {
+        format!("{n} tracks")
+    }
 }
 
-fn plural(n: u64, one: &str, few: &str, many: &str) -> String {
-    let form = match (n % 10, n % 100) {
-        (1, rest) if rest != 11 => one,
-        (2..=4, rest) if !(12..=14).contains(&rest) => few,
-        _ => many,
-    };
-    format!("{n} {form}")
-}
-
-/// `1 ч 02 мин`, `42 мин`, `38 с`, and `—` for nothing left.
+/// `1 h 02 min`, `42 min`, `38 s`, and `—` for nothing left.
 ///
 /// Seconds below a minute are the difference between "one more track" and "a coffee", so they
 /// are kept; above an hour the minutes are padded so the string does not change width while the
@@ -74,11 +69,11 @@ fn human(seconds: f64) -> String {
     let total = seconds.round() as i64;
     let (hours, minutes, secs) = (total / 3600, (total % 3600) / 60, total % 60);
     if hours > 0 {
-        format!("{hours} ч {minutes:02} мин")
+        format!("{hours} h {minutes:02} min")
     } else if minutes > 0 {
-        format!("{minutes} мин")
+        format!("{minutes} min")
     } else {
-        format!("{secs} с")
+        format!("{secs} s")
     }
 }
 
@@ -111,17 +106,17 @@ mod tests {
     }
 
     #[test]
-    fn the_track_count_pluralizes_like_the_language() {
-        assert_eq!(tracks(0), "0 треков");
-        assert_eq!(tracks(1), "1 трек");
-        assert_eq!(tracks(2), "2 трека");
-        assert_eq!(tracks(5), "5 треков");
-        assert_eq!(tracks(11), "11 треков");
-        assert_eq!(tracks(14), "14 треков");
-        assert_eq!(tracks(21), "21 трек");
-        assert_eq!(tracks(22), "22 трека");
-        assert_eq!(tracks(25), "25 треков");
-        assert_eq!(tracks(111), "111 треков");
+    fn the_track_count_says_one_track_or_n_tracks() {
+        assert_eq!(tracks(0), "0 tracks");
+        assert_eq!(tracks(1), "1 track");
+        assert_eq!(tracks(2), "2 tracks");
+        assert_eq!(tracks(5), "5 tracks");
+        assert_eq!(tracks(11), "11 tracks");
+        assert_eq!(tracks(14), "14 tracks");
+        assert_eq!(tracks(21), "21 tracks");
+        assert_eq!(tracks(22), "22 tracks");
+        assert_eq!(tracks(25), "25 tracks");
+        assert_eq!(tracks(111), "111 tracks");
     }
 
     #[test]
@@ -130,13 +125,13 @@ mod tests {
         assert_eq!(human(0.9), "—");
         assert_eq!(human(-5.0), "—");
         assert_eq!(human(f64::NAN), "—");
-        assert_eq!(human(1.0), "1 с");
-        assert_eq!(human(59.4), "59 с");
-        assert_eq!(human(59.6), "1 мин");
-        assert_eq!(human(60.0), "1 мин");
-        assert_eq!(human(3599.0), "59 мин");
-        assert_eq!(human(3600.0), "1 ч 00 мин");
-        assert_eq!(human(3661.0), "1 ч 01 мин");
+        assert_eq!(human(1.0), "1 s");
+        assert_eq!(human(59.4), "59 s");
+        assert_eq!(human(59.6), "1 min");
+        assert_eq!(human(60.0), "1 min");
+        assert_eq!(human(3599.0), "59 min");
+        assert_eq!(human(3600.0), "1 h 00 min");
+        assert_eq!(human(3661.0), "1 h 01 min");
     }
 
     #[test]
@@ -159,14 +154,14 @@ mod tests {
             statuses[0],
             &Output::Status {
                 slot: "queue".to_string(),
-                text: "20 мин · 5 треков".to_string()
+                text: "20 min · 5 tracks".to_string()
             }
         );
         assert_eq!(
             statuses[1],
             &Output::Status {
                 slot: "queue".to_string(),
-                text: "1 мин · 2 трека".to_string()
+                text: "1 min · 2 tracks".to_string()
             }
         );
     }

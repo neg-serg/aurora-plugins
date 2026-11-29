@@ -183,6 +183,8 @@ mod tests {
                     plugin: "autodj".to_string(),
                     version: "0.1".to_string(),
                     dry_run: false,
+                    lang: String::new(),
+                    rtl: false,
                     config: vec![
                         ("min".to_string(), "5".to_string()),
                         ("fill".to_string(), "2".to_string()),

@@ -5,8 +5,8 @@
   "layer": "status",
   "slot": "release",
   "permissions": ["model", "config", "status"],
-  "group": "СВЯЗЬ",
-  "about": "релиз играющего трека",
+  "group": "CONNECTION",
+  "about": "the playing track's release",
   "default": false,
   "exec": "aurora-musicbrainz"
 }

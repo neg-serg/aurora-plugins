@@ -4,8 +4,8 @@
   "protocol": 1,
   "layer": "service",
   "permissions": ["model", "commands"],
-  "group": "СВЯЗЬ",
-  "about": "медиаклавиши и виджеты рабочего стола",
+  "group": "CONNECTION",
+  "about": "media keys and desktop widgets",
   "default": true,
   "exec": "aurora-mpris"
 }

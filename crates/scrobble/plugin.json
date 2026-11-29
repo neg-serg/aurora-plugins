@@ -4,8 +4,8 @@
   "protocol": 1,
   "layer": "service",
   "permissions": ["model"],
-  "group": "СВЯЗЬ",
-  "about": "прослушивания в ListenBrainz",
+  "group": "CONNECTION",
+  "about": "listens, to ListenBrainz",
   "default": false,
   "exec": "aurora-scrobble"
 }

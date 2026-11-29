@@ -5,8 +5,8 @@
   "layer": "status",
   "slot": "queue",
   "permissions": ["model", "status"],
-  "group": "ВИД",
-  "about": "сколько осталось до конца очереди",
+  "group": "VIEW",
+  "about": "how much of the queue is left",
   "default": true,
   "exec": "aurora-remaining"
 }

@@ -4,8 +4,8 @@
   "protocol": 1,
   "layer": "service",
   "permissions": ["model"],
-  "group": "СВЯЗЬ",
-  "about": "уведомление при смене трека",
+  "group": "CONNECTION",
+  "about": "a notification on every track change",
   "default": true,
   "exec": "aurora-notify"
 }

@@ -54,7 +54,7 @@ pub struct State {
     pub format: String,
     /// The wall clock as the player formats it: `13:45:07`.
     pub clock: String,
-    /// The date as the player formats it: `26 октября 2026`.
+    /// The date as the player formats it: `26 October 2026`.
     pub date: String,
     /// The listener's vote: `1` liked, `-1` disliked, `0` no opinion.
     pub like: i8,
@@ -164,13 +164,21 @@ impl State {
 }
 
 /// The one message the player sends before any state: who the plugin is, the wire version, the
-/// plugin's own `[[plugin]]` table, and whether this run is a dry one.
+/// plugin's own `[[plugin]]` table, whether this run is a dry one, and the interface's language.
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct Hello {
     pub protocol: u32,
     pub plugin: String,
     pub version: String,
     pub dry_run: bool,
+    /// The interface's language, as the player's catalog names it (`en`, `ru`, `de`, …).
+    ///
+    /// The player translates the program's text through its own catalog at the slot, so a caption
+    /// that is one of the app's words needs nothing. This is for the words the catalog does not
+    /// hold (the program's own vocabulary) and for a line the program lays out itself.
+    pub lang: String,
+    /// Whether the interface reads right to left.
+    pub rtl: bool,
     /// The `[[plugin]]` keys in file order, exactly as `Plugin::init` used to receive them.
     pub config: Vec<(String, String)>,
 }
@@ -213,6 +221,11 @@ pub fn parse_incoming(line: &str) -> Result<Incoming, String> {
                 .get("dry_run")
                 .and_then(|value| value.as_bool())
                 .unwrap_or(false),
+            lang: text(&root, "lang"),
+            rtl: root
+                .get("rtl")
+                .and_then(|value| value.as_bool())
+                .unwrap_or(false),
             config: pairs(root.get("config")),
         })),
         "state" => Ok(Incoming::State(State::from_value(
@@ -243,6 +256,11 @@ pub struct Frame {
     pub samples: Vec<f32>,
     /// The stream's rate in hertz, `0` when the daemon has not answered yet.
     pub rate: f32,
+    /// The interface's language as of this frame: a `:lang` switch moves it, so a program that
+    /// paints its own words can follow the player without a restart.
+    pub lang: String,
+    /// Whether the interface reads right to left.
+    pub rtl: bool,
 }
 
 impl Frame {
@@ -265,6 +283,11 @@ impl Frame {
                 .and_then(b64::decode_samples)
                 .unwrap_or_default(),
             rate: number(samples, "rate"),
+            lang: text(root, "lang"),
+            rtl: root
+                .get("rtl")
+                .and_then(|value| value.as_bool())
+                .unwrap_or(false),
         }
     }
 }
@@ -770,7 +793,7 @@ mod tests {
     #[test]
     fn the_hello_shape_the_player_writes_parses() {
         let incoming = parse_incoming(
-            r#"{"type":"hello","protocol":1,"plugin":"notify","version":"0.1.0","dry_run":false,"config":{"replace":"true","app":"aurora"}}"#,
+            r#"{"type":"hello","protocol":1,"plugin":"notify","version":"0.1.0","dry_run":false,"lang":"ru","rtl":true,"config":{"replace":"true","app":"aurora"}}"#,
         )
         .unwrap();
         let Incoming::Hello(hello) = incoming else {
@@ -779,5 +802,22 @@ mod tests {
         assert_eq!(hello.plugin, "notify");
         assert_eq!(hello.config.len(), 2);
         assert_eq!(hello.config[0], ("replace".to_string(), "true".to_string()));
+        // The interface's language is part of the handshake: a program that translates its own
+        // words learns it once, and a program that paints follows a switch through `frame`.
+        assert_eq!(hello.lang, "ru");
+        assert!(hello.rtl);
+    }
+
+    #[test]
+    fn a_frame_carries_the_interface_language_too() {
+        let incoming = parse_incoming(
+            r#"{"type":"frame","canvas":{"w":10.0,"h":4.0},"time":1.0,"lang":"de","rtl":false}"#,
+        )
+        .unwrap();
+        let Incoming::Frame(frame) = incoming else {
+            panic!("not a frame");
+        };
+        assert_eq!(frame.lang, "de");
+        assert!(!frame.rtl);
     }
 }
