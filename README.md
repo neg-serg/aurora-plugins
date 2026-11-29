@@ -63,6 +63,11 @@ environment.sessionVariables.AURORA_PLUGIN_DIR = "${pkgs.neg.aurora-plugins}/lib
 | `musicbrainz` | status | the playing recording's release: one `curl` per track change, two fields out of the reply | `curl` |
 | `spectroscope` | canvas | RME's DigiCheck waterfall: a `draw` of a 90 × 200 level picture, the one-second grid and the frequency scale; the player sends the scope window, and the analysis is this program's own | the `audio` and `draw` grants |
 
+`remaining` is the one program with interface words of its own: it takes the language from the
+handshake and prints `31 min · 4 tracks` in English or `31 мин · 4 трека` in Russian (any other
+language gets the English line). A `:lang` switch reaches it at its next start — a status program
+is not sent frames.
+
 `scrobble` is off by default (`"default": false` in its manifest): a listener opts into publishing
 their listening. `autodj` is off as well — it changes what plays next, which is a taste a run that
 says nothing must not assume — and so are `musicbrainz` (a lookup is a network call nobody asked

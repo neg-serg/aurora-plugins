@@ -161,6 +161,11 @@ the manifest and in the message should agree; the manifest's is what the player 
 
 The text is drawn by the bar: the plugin owns the words, never the ink, size or place.
 
+A program with words of its own chooses them from `hello`'s `lang`: `remaining` prints
+`31 min · 4 tracks` in English and `31 мин · 4 трека` in Russian. A status program is never sent a
+`frame`, so a `:lang` switch reaches it at its next start; a painting program sees `lang` in every
+frame and can follow the switch live.
+
 ### `command`
 
 Ask the player to do one thing. The set is closed and small — the player's own command enum would
