@@ -1,0 +1,27 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: cachix/install-nix-action@v32
+        with:
+          extra_nix_config: |
+            experimental-features = nix-command flakes
+
+      # The plugins are dependency-free Rust programs and the build runs the
+      # protocol and plugin tests (`doCheck`), so building the default package
+      # is both the compile check and the test run.
+      - name: Build the plugin workspace
+        run: nix build -L .#default
